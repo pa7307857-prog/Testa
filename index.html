@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Sensi Dinâmica FF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        header h1 {
+            font-size: 1.4rem;
+            color: #facc15;
+        }
+        .assistente {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .assistente-fala {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .robo {
+            font-size: 32px;
+            animation: flutuar 3s ease-in-out infinite;
+        }
+        @keyframes flutuar {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .fala {
+            font-size: 0.9rem;
+            color: #e9d5ff;
+            line-height: 1.5;
+        }
+        .aviso {
+            background: rgba(250, 204, 21, 0.08);
+            border-left: 3px solid #facc15;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: #fde68a;
+            margin-bottom: 20px;
+        }
+        h2 {
+            font-size: 0.95rem;
+            color: #60a5fa;
+            margin-bottom: 12px;
+        }
+        .lista-armas {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .botao-arma {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 13px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .botao-arma:hover, .botao-arma.selecionada {
+            border-color: #facc15;
+            background: rgba(250,204,21,0.1);
+            color: #facc15;
+        }
+        .resultado {
+            background: rgba(255,255,255,0.03);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+            display: none;
+            margin-bottom: 20px;
+        }
+        .resultado.mostrar {
+            display: block;
+            animation: surgir 0.4s ease;
+        }
+        @keyframes surgir {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nome-arma {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #facc15;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .item-sensi {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.04);
+            padding: 11px 14px;
+            border-radius: 7px;
+            margin-bottom: 7px;
+        }
+        .sensi-nome { font-size: 0.82rem; color: #94a3b8; }
+        .sensi-valor { 
+            font-size: 1rem; 
+            font-weight: 700; 
+            color: #4ade80;
+            transition: all 0.3s ease;
+        }
+        .btn-nova {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        .btn-nova:active { transform: scale(0.98); }
+        .dica {
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(96, 165, 250, 0.06);
+            border-radius: 6px;
+            font-size: 0.78rem;
+            color: #93c5fd;
+            text-align: center;
+        }
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Sensi Dinâmica — FF</h1>
+        </header>
+
+        <!-- Assistente IA -->
+        <div class="assistente">
+            <div class="assistente-fala">
+                <span class="robo">🤖</span>
+                <div class="fala" id="falaAssistente">
+                    Olá! Eu sou sua assistente de Sensi! Escolha uma arma e eu gero valores novos toda vez! ✨
+                </div>
+            </div>
+        </div>
+
+        <div class="aviso">
+            ⚠️ Valores entre 50 e 200. Novos valores gerados a cada abertura/atualização. Sempre teste no modo Treino! ✅
+        </div>
+
+        <!-- Armas -->
+        <h2>🔫 Escolha sua Arma</h2>
+        <div class="lista-armas">
+            <button class="botao-arma" onclick="selecionar('UMP')">⚡ UMP</button>
+            <button class="botao-arma" onclick="selecionar('M12')">💥 M12</button>
+            <button class="botao-arma" onclick="selecionar('DesertEagle')">🎯 Desert Eagle</button>
+            <button class="botao-arma" onclick="selecionar('AC80')">🎯 AC80</button>
+            <button class="botao-arma" onclick="selecionar('AWM')">🎯 AWM</button>
+        </div>
+
+        <!-- Resultado -->
+        <div class="resultado" id="resultado">
+            <div class="nome-arma" id="nomeArma">🔫 Arma Selecionada</div>
+            
+            <div class="item-sensi">
+                <span class="sensi-nome">Geral</span>
+                <span class="sensi-valor" id="valGeral">—</span>
+            </div>
+            <div class="item-sensi">
+                <span class="sensi-nome">Ponto Vermelho</span>
+                <span class="sensi-valor" id="valVermelho">—</span>
+            </div>
+            <div class="item-sensi">
+                <span class="sensi-nome">Mira 2x</span>
+                <span class="sensi-valor" id="val2x">—</span>
+            </div>
+            <div class="item-sensi">
+                <span class="sensi-nome">Mira 4x</span>
+                <span class="sensi-valor" id="val4x">—</span>
+            </div>
+            <div class="item-sensi">
+                <span class="sensi-nome">Mira Sniper</span>
+                <span class="sensi-valor" id="valSniper">—</span>
+            </div>
+            <div class="item-sensi">
+                <span class="sensi-nome">Olhadinha</span>
+                <span class="sensi-valor" id="valOlha">—</span>
+            </div>
+
+            <button class="btn-nova" onclick="gerarNovamente()">🔄 Gerar Nova Sensi</button>
+            
+            <div class="dica" id="dicaArma">
+                💡 Dica aparecerá aqui!
+            </div>
+        </div>
+
+        <footer>
+            🤖 Assistente IA + Sensi Dinâmica | Valores novos a cada geração
+        </footer>
+    </div>
+
+    <script>
+        // Frases da Assistente IA — muda toda vez!
+        const frasesIA = [
+            "Pronto! Aqui está uma sensibilidade nova para você! Boa sorte nas partidas! 🎯🔥",
+            "Valores atualizados! Lembre-se: cada celular reage diferente, teste no treino! 💪✨",
+            "Nova combinação pronta! Ajuste conforme seu estilo de jogo! 🏆🎮",
+            "Sensi gerada com sucesso! Se não gostar, é só pedir outra! Sempre novas opções! 🤖💜",
+            "Eba! Mais valores exclusivos para você! Pratique um pouquinho antes de jogar! ⚡😊",
+            "Sensibilidade fresquinha! Feche e abra o app de novo que mudo tudo de novo! 🔄✨",
+            "Tudo pronto! Valores diferentes de agora há pouco! Experimente e divirta-se! 🎯🚀",
+            "Gerei valores novos! Cada arma tem sua melhor faixa, mas sempre pode melhorar! 💡🔥"
+        ];
+
+        // Dicas por arma
+        const dicasArmas = {
+            UMP: "💡 Arma versátil — valores médios-altos funcionam bem. Puxe suave para a cabeça!",
+            M12: "💥 Escopeta = sensibilidade alta é rei! Puxe rápido e certeiro na cabeça do inimigo!",
+            DesertEagle: "🎯 Um tiro, uma vitória! Sensi equilibrada ajuda muito na mira de perto!",
+            AC80: "🎯 Sniper pesado = controle é tudo! Sensi mais baixa te dá mais precisão!",
+            AWM: "🎯 Rainha dos snipers! Calma e mira firme = cabeça garantida!"
+        };
+
+        // Faixas de valores para CADA arma (não é fixo, é uma faixa aleatória)
+        const faixas = {
+            UMP: { geral: [165, 195], vermelho: [160, 190], x2: [130, 170], x4: [95, 145], sniper: [60, 100], olha: [155, 185] },
+            M12: { geral: [180, 200], vermelho: [175, 200], x2: [70, 110], x4: [45, 80], sniper: [50, 85], olha: [175, 200] },
+            DesertEagle: { geral: [150, 185], vermelho: [145, 180], x2: [80, 120], x4: [55, 90], sniper: [75, 115], olha: [140, 175] },
+            AC80: { geral: [100, 150], vermelho: [95, 145], x2: [90, 135], x4: [85, 130], sniper: [115, 155], olha: [85, 125] },
+            AWM: { geral: [90, 140], vermelho: [85, 135], x2: [80, 125], x4: [75, 120], sniper: [110, 150], olha: [80, 115] }
+        };
+
+        const nomesArmas = {
+            UMP: '⚡ UMP',
+            M12: '💥 M12',
+            DesertEagle: '🎯 Desert Eagle',
+            AC80: '🎯 AC80',
+            AWM: '🎯 AWM'
+        };
+
+        let armaAtual = null;
+
+        // Gera número aleatório entre min e max
+        function valorAleatorio(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Muda a fala da assistente
+        function falaNova() {
+            const fala = frasesIA[Math.floor(Math.random() * frasesIA.length)];
+            document.getElementById('falaAssistente').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('falaAssistente').textContent = fala;
+                document.getElementById('falaAssistente').style.opacity = 1;
+            }, 200);
+        }
+
+        // Gera sensi nova para a arma atual
+        function gerarSensi(nomeArma) {
+            const f = faixas[nomeArma];
+            return {
+                geral: valorAleatorio(f.geral[0], f.geral[1]),
+                vermelho: valorAleatorio(f.vermelho[0], f.vermelho[1]),
+                x2: valorAleatorio(f.x2[0], f.x2[1]),
+                x4: valorAleatorio(f.x4[0], f.x4[1]),
+                sniper: valorAleatorio(f.sniper[0], f.sniper[1]),
+                olha: valorAleatorio(f.olha[0], f.olha[1])
+            };
+        }
+
+        // Mostra os valores na tela com animação
+        function mostrarSensi(dados, nomeArma) {
+            document.getElementById('nomeArma').textContent = nomesArmas[nomeArma];
+            document.getElementById('valGeral').textContent = dados.geral;
+            document.getElementById('valVermelho').textContent = dados.vermelho;
+            document.getElementById('val2x').textContent = dados.x2;
+            document.getElementById('val4x').textContent = dados.x4;
+            document.getElementById('valSniper').textContent = dados.sniper;
+            document.getElementById('valOlha').textContent = dados.olha;
+            document.getElementById('dicaArma').textContent = dicasArmas[nomeArma];
+        }
+
+        // Quando escolhe uma arma
+        function selecionar(nomeArma) {
+            document.querySelectorAll('.botao-arma').forEach(btn => btn.classList.remove('selecionada'));
+            event.target.classList.add('selecionada');
+            
+            armaAtual = nomeArma;
+            const sensi = gerarSensi(nomeArma);
+            mostrarSensi(sensi, nomeArma);
+            falaNova();
+            
+            document.getElementById('resultado').classList.add('mostrar');
+        }
+
+        // Botão para gerar outra sensi nova
+        function gerarNovamente() {
+            if (!armaAtual) return;
+            
+            const sensi = gerarSensi(armaAtual);
+            mostrarSensi(sensi, armaAtual);
+            falaNova();
+        }
+
+        // Muda a fala toda vez que a página abre/atualiza
+        window.onload = function() {
+            const falaInicial = [
+                "Olá! 🤖 Escolha sua arma e eu crio valores novos toda hora para você! ✨",
+                "Bem-vindo de volta! 👋 Tudo pronto para gerar sensibilidade nova? Escolha sua arma! 🎯",
+                "Oi! Estou aqui! 😄 Cada clique = valores diferentes. Feche e abra também que mudo tudo! 🔄",
+                "Sistema online! 🟢 Novos valores a cada momento. Qual arma você quer usar hoje? 🔫"
+            ];
+            document.getElementById('falaAssistente').textContent = 
+                falaInicial[Math.floor(Math.random() * falaInicial.length)];
+        };
+    </script>
+</body>
+</html>
